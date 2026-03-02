@@ -32,6 +32,92 @@ import australia from './assets/australia.jpg';
 import cookislands from './assets/cook.jpg';
 import tanzania from './assets/tanzania.jpg';
 
+import { createPortal } from "react-dom";
+
+function clamp(n: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, n));
+}
+
+function useAnchorRect<T extends HTMLElement>() {
+  const ref = React.useRef<T | null>(null);
+  const [rect, setRect] = React.useState<DOMRect | null>(null);
+
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const update = () => setRect(el.getBoundingClientRect());
+    update();
+
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+
+    // cattura anche scroll su container interni (tu hai overflow)
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  return { ref, rect };
+}
+
+const TooltipPortal = ({
+  anchorRect,
+  visible,
+  children,
+  preferredWidth = 288, // ~ w-72
+}: {
+  anchorRect: DOMRect | null;
+  visible: boolean;
+  children: React.ReactNode;
+  preferredWidth?: number;
+}) => {
+  const tipRef = React.useRef<HTMLDivElement | null>(null);
+  const [tipSize, setTipSize] = React.useState<{ w: number; h: number }>({ w: preferredWidth, h: 220 });
+
+  React.useLayoutEffect(() => {
+    if (!visible) return;
+    if (!tipRef.current) return;
+    const r = tipRef.current.getBoundingClientRect();
+    setTipSize({ w: r.width, h: r.height });
+  }, [visible, children]);
+
+  if (!visible || !anchorRect) return null;
+
+  const padding = 12;
+  const gap = 10;
+
+  // Preferenza: sotto + centrato
+  let x = anchorRect.left + anchorRect.width / 2 - tipSize.w / 2;
+  let y = anchorRect.bottom + gap;
+
+  // clamp orizzontale
+  x = clamp(x, padding, window.innerWidth - tipSize.w - padding);
+
+  // se sotto non c’è spazio, mettilo sopra
+  if (y + tipSize.h > window.innerHeight - padding) {
+    y = anchorRect.top - tipSize.h - gap;
+  }
+  // clamp verticale
+  y = clamp(y, padding, window.innerHeight - tipSize.h - padding);
+
+  return createPortal(
+    <div
+      ref={tipRef}
+      style={{ position: "fixed", left: x, top: y, width: preferredWidth, zIndex: 99999 }}
+      className="terminal-border-cyan bg-black p-1 shadow-[0_0_40px_rgba(0,255,255,0.6)]"
+    >
+      {children}
+    </div>,
+    document.body
+  );
+};
+
 // --- Types ---
 type View = 'ROOT' | 'DASHBOARD';
 
@@ -205,7 +291,7 @@ const DashboardView = () => {
 
           <div className="pt-4 border-t border-[#00FF41]/20">
             <div className="flex gap-2 mb-3">
-              <span className="opacity-50">matteo@terminal:~$</span>
+              <span className="opacity-50">dip@terminal:~$</span>
               <span className="animate-pulse">cat stack.cfg</span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -274,56 +360,61 @@ const DashboardView = () => {
             />
 
             {/* Travel Markers */}
-            {TRAVEL_LOCATIONS.map((loc) => (
-              <div 
-                key={loc.id} 
-                className={`absolute group ${hoveredLocationId === loc.id ? 'z-50' : 'z-10'}`}
-                style={{ top: loc.coords.top, left: loc.coords.left }}
-                onMouseEnter={() => setHoveredLocationId(loc.id)}
-                onMouseLeave={() => setHoveredLocationId(null)}
-              >
-                <div className="relative -translate-x-1/2 -translate-y-1/2">
-                  {loc.isCurrent ? (
-                    <div className="relative">
-                      <div className="w-4 h-4 bg-terminal-cyan rounded-full animate-ping absolute" />
-                      <div className="w-4 h-4 bg-terminal-cyan rounded-full relative z-10 shadow-[0_0_15px_#00FFFF] flex items-center justify-center">
-                        <div className="w-1.5 h-1.5 bg-black rounded-full" />
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="relative">
-                      <div className="w-3 h-3 bg-[#00FF41] rounded-full relative z-10 shadow-[0_0_10px_#00FF41]" />
-                    </div>
-                  )}
-                  
-                  {/* Photo Overlay Tooltip (only for non-current locations) */}
-                  {!loc.isCurrent && (
-                    <div className={`absolute ${parseFloat(loc.coords.top) < 45 ? 'top-6' : 'bottom-6'} ${parseFloat(loc.coords.left) > 65 ? 'right-2' : parseFloat(loc.coords.left) < 35 ? 'left-2' : 'left-1/2 -translate-x-1/2'} w-56 md:w-72 max-w-[calc(100vw-2.5rem)] terminal-border-cyan bg-black p-1 z-50 shadow-[0_0_40px_rgba(0,255,255,0.6)] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none scale-90 group-hover:scale-100`}>
-                      <div className="flex justify-between items-center mb-1 pb-1 border-b border-terminal-cyan/30">
-                        <span className="text-[10px] font-bold text-terminal-cyan uppercase truncate pr-2">{loc.name}</span>
-                        <ExternalLink className="w-2 h-2 text-terminal-cyan shrink-0" />
-                      </div>
-                      <img 
-                        alt={loc.name} 
-                        className="w-full aspect-video object-cover brightness-110 border border-terminal-cyan/20 mb-1" 
-                        src={loc.photo}
-                        referrerPolicy="no-referrer"
-                      />
-                      <p className="text-[10px] text-terminal-cyan uppercase font-bold tracking-tight bg-cyan-900/50 p-1 text-center leading-tight">
-                        {loc.info}
-                      </p>
-                    </div>
-                  )}
+            {TRAVEL_LOCATIONS.map((loc) => {
+              const isHovered = hoveredLocationId === loc.id;
+              const { ref: anchorRef, rect: anchorRect } = useAnchorRect<HTMLDivElement>();
 
-                  {/* Simple Label for Current Location */}
-                  {loc.isCurrent && (
-                    <div className={`absolute ${parseInt(loc.coords.top) < 45 ? 'top-6' : 'bottom-6'} left-1/2 -translate-x-1/2 whitespace-nowrap bg-terminal-cyan text-black text-[6px] font-bold px-1 py-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-50 shadow-[0_0_10px_#00FFFF]`}>
-                      NODE_ACTIVE: {loc.name}
-                    </div>
-                  )}
+              return (
+                <div
+                  key={loc.id}
+                  className={`absolute ${isHovered ? "z-50" : "z-10"}`}
+                  style={{ top: loc.coords.top, left: loc.coords.left }}
+                  onMouseEnter={() => setHoveredLocationId(loc.id)}
+                  onMouseLeave={() => setHoveredLocationId(null)}
+                >
+                  <div className="relative -translate-x-1/2 -translate-y-1/2">
+                    {loc.isCurrent ? (
+                      <div className="relative" ref={anchorRef}>
+                        <div className="w-4 h-4 bg-terminal-cyan rounded-full animate-ping absolute" />
+                        <div className="w-4 h-4 bg-terminal-cyan rounded-full relative z-10 shadow-[0_0_15px_#00FFFF] flex items-center justify-center">
+                          <div className="w-1.5 h-1.5 bg-black rounded-full" />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="relative" ref={anchorRef}>
+                        <div className="w-3 h-3 bg-[#00FF41] rounded-full relative z-10 shadow-[0_0_10px_#00FF41]" />
+                      </div>
+                    )}
+
+                    {/* TOOLTIP in PORTAL (solo non-current) */}
+                    {!loc.isCurrent && (
+                      <TooltipPortal anchorRect={anchorRect} visible={isHovered} preferredWidth={288}>
+                        <div className="flex justify-between items-center mb-1 pb-1 border-b border-terminal-cyan/30">
+                          <span className="text-[10px] font-bold text-terminal-cyan uppercase truncate pr-2">{loc.name}</span>
+                          <ExternalLink className="w-2 h-2 text-terminal-cyan shrink-0" />
+                        </div>
+                        <img
+                          alt={loc.name}
+                          className="w-full aspect-video object-cover brightness-110 border border-terminal-cyan/20 mb-1"
+                          src={loc.photo}
+                          referrerPolicy="no-referrer"
+                        />
+                        <p className="text-[10px] text-terminal-cyan uppercase font-bold tracking-tight bg-cyan-900/50 p-1 text-center leading-tight">
+                          {loc.info}
+                        </p>
+                      </TooltipPortal>
+                    )}
+
+                    {/* Label current location: puoi lasciarla com’è, o portalarla anche lei */}
+                    {loc.isCurrent && (
+                      <div className="absolute top-6 left-1/2 -translate-x-1/2 whitespace-nowrap bg-terminal-cyan text-black text-[6px] font-bold px-1 py-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-50 shadow-[0_0_10px_#00FFFF]">
+                        NODE_ACTIVE: {loc.name}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="absolute bottom-3 left-3 p-1.5 bg-black/90 border terminal-border-cyan text-[7px] space-y-0.5 backdrop-blur-md z-20">
