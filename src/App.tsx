@@ -25,6 +25,12 @@ import {
   ExternalLink
 } from 'lucide-react';
 import profilePic from './assets/profile.jpg';
+import worldMap from './assets/world_map.png';
+import madagascar from './assets/madagascar.jpg';
+import costaRica from './assets/costarica.jpg';
+import australia from './assets/australia.jpg';
+import cookislands from './assets/cook.jpg';
+import tanzania from './assets/tanzania.jpg';
 
 // --- Types ---
 type View = 'ROOT' | 'DASHBOARD';
@@ -40,12 +46,12 @@ interface TravelLocation {
 
 // --- Constants ---
 const TRAVEL_LOCATIONS: TravelLocation[] = [
-  { id: 'madagascar', name: 'Madagascar', coords: { top: '70%', left: '63%' }, photo: 'https://picsum.photos/seed/madagascar/400/225', info: 'Baobab Alley & Lemurs' },
-  { id: 'costarica', name: 'Costa Rica', coords: { top: '50%', left: '26%' }, photo: 'https://picsum.photos/seed/costarica/400/225', info: 'Pura Vida & Rainforests' },
-  { id: 'australia', name: 'Australia', coords: { top: '75%', left: '88%' }, photo: 'https://picsum.photos/seed/australia/400/225', info: 'Great Barrier Reef' },
-  { id: 'cookislands', name: 'Cook Islands', coords: { top: '70%', left: '8%' }, photo: 'https://picsum.photos/seed/cookislands/400/225', info: 'Pacific Paradise' },
-  { id: 'tanzania', name: 'Tanzania', coords: { top: '62%', left: '59%' }, photo: 'https://picsum.photos/seed/tanzania/400/225', info: 'Serengeti & Kilimanjaro' },
-  { id: 'milan', name: 'Milan, IT', coords: { top: '35%', left: '52%' }, photo: '', info: 'Current Base', isCurrent: true },
+  { id: 'madagascar', name: 'Madagascar', coords: { top: '64%', left: '61.5%' }, photo: madagascar, info: 'Nature & Lemurs' },
+  { id: 'costarica', name: 'Costa Rica', coords: { top: '50%', left: '23%' }, photo: costaRica, info: 'Pura Vida & Rainforests' },
+  { id: 'australia', name: 'Australia', coords: { top: '71%', left: '87%' }, photo: australia, info: 'Uluṟu' },
+  { id: 'cookislands', name: 'Cook Islands', coords: { top: '65%', left: '3.5%' }, photo: cookislands, info: 'Aitutaki Island' },
+  { id: 'tanzania', name: 'Tanzania', coords: { top: '57%', left: '58%' }, photo: tanzania, info: 'Serengeti' },
+  { id: 'milan', name: 'Milan, IT', coords: { top: '32%', left: '50.5%' }, photo: '', info: 'Current Base', isCurrent: true },
 ];
 
 const PROJECT_RUN_LINK_PLACEHOLDER = 'https://replace-me.invalid';
@@ -218,7 +224,7 @@ const DashboardView = () => {
         <div className="flex flex-col gap-4">
           {[
             { id: '01', name: 'TABLE_FOOTBALL_TOURNAMENTS', status: 'STABLE', desc: 'Mobile app for managing table football tournaments & statistics. Tech: Flutter, Go, GraphQL, MongoDB, CircleCI.', color: 'text-terminal-cyan', borderColor: 'border-terminal-cyan', runHref: 'https://github.com/dippie8/fubalapp-graphql' },
-            { id: '02', name: 'ONLINE_CONDO_MEETING', status: 'LOCKED', desc: 'Serverless web app for video conferencing & voting in condominium meetings. Tech: VueJS, Zoom SDK, MongoDB, AWS Lambda, API Gateway.', color: 'opacity-50', borderColor: 'border-[#00FF41]/30', locked: true },
+            { id: '02', name: 'ONLINE_CONDO_MEETING', status: 'PRIVATE', desc: 'Serverless web app for video conferencing & voting in condominium meetings. Tech: VueJS, Zoom SDK, MongoDB, AWS Lambda, API Gateway.', color: 'opacity-50', borderColor: 'border-[#00FF41]/30', locked: true },
             { id: '03', name: 'BOTBUSTER', status: 'LEGACY', desc: 'Web app using AI to detect Twitter bots and infer their intent (spam/NSFW/fake news). Tech: Python, Flask, Angular.', color: 'text-[#00FF41]', borderColor: 'border-[#00FF41]', runHref: 'https://github.com/dippie8/botbuster' }
           ].map(project => (
             <div key={project.id} className={`terminal-border${project.id === '01' ? '-cyan' : ''} p-4 group hover:bg-[#00FF41]/5 transition-colors`}>
@@ -261,7 +267,7 @@ const DashboardView = () => {
           <div className="absolute inset-0 flex items-center justify-center">
             {/* World Map Background - Using a high-contrast version and simpler filters */}
             <img 
-              src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/World_map_-_low_resolution.svg/1200px-World_map_-_low_resolution.svg.png" 
+              src={worldMap}
               alt="World Map" 
               className="w-full h-full object-fill opacity-50 invert brightness-150 contrast-150"
               referrerPolicy="no-referrer"
@@ -292,18 +298,18 @@ const DashboardView = () => {
                   
                   {/* Photo Overlay Tooltip (only for non-current locations) */}
                   {!loc.isCurrent && (
-                    <div className={`absolute ${parseInt(loc.coords.top) < 45 ? 'top-6' : 'bottom-6'} ${parseInt(loc.coords.left) > 75 ? 'right-0' : parseInt(loc.coords.left) < 25 ? 'left-0' : 'left-1/2 -translate-x-1/2'} w-36 md:w-44 terminal-border-cyan bg-black p-1 z-50 shadow-[0_0_40px_rgba(0,255,255,0.6)] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none scale-90 group-hover:scale-100`}>
+                    <div className={`absolute ${parseFloat(loc.coords.top) < 45 ? 'top-6' : 'bottom-6'} ${parseFloat(loc.coords.left) > 65 ? 'right-2' : parseFloat(loc.coords.left) < 35 ? 'left-2' : 'left-1/2 -translate-x-1/2'} w-56 md:w-72 max-w-[calc(100vw-2.5rem)] terminal-border-cyan bg-black p-1 z-50 shadow-[0_0_40px_rgba(0,255,255,0.6)] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none scale-90 group-hover:scale-100`}>
                       <div className="flex justify-between items-center mb-1 pb-1 border-b border-terminal-cyan/30">
-                        <span className="text-[6px] font-bold text-terminal-cyan uppercase truncate pr-2">{loc.name}</span>
+                        <span className="text-[10px] font-bold text-terminal-cyan uppercase truncate pr-2">{loc.name}</span>
                         <ExternalLink className="w-2 h-2 text-terminal-cyan shrink-0" />
                       </div>
                       <img 
                         alt={loc.name} 
-                        className="w-full aspect-video object-cover grayscale brightness-110 border border-terminal-cyan/20 mb-1" 
+                        className="w-full aspect-video object-cover brightness-110 border border-terminal-cyan/20 mb-1" 
                         src={loc.photo}
                         referrerPolicy="no-referrer"
                       />
-                      <p className="text-[5px] text-terminal-cyan uppercase font-bold tracking-tight bg-cyan-900/50 p-1 text-center leading-tight">
+                      <p className="text-[10px] text-terminal-cyan uppercase font-bold tracking-tight bg-cyan-900/50 p-1 text-center leading-tight">
                         {loc.info}
                       </p>
                     </div>
