@@ -24,6 +24,7 @@ import {
   Mail,
   ExternalLink
 } from 'lucide-react';
+import profilePic from './assets/profile.jpg';
 
 // --- Types ---
 type View = 'ROOT' | 'DASHBOARD';
@@ -129,23 +130,24 @@ const DashboardView = () => {
           <div className="terminal-border p-1 bg-black shrink-0">
             <img 
               alt="Matteo Profile" 
-              className="w-24 h-24 md:w-32 md:h-32 object-cover grayscale brightness-125 contrast-150" 
-              src="https://picsum.photos/seed/matteo/300/300"
+              className="w-24 h-24 md:w-32 md:h-32 object-cover" 
+              src={profilePic}
               referrerPolicy="no-referrer"
             />
           </div>
           <div className="space-y-2">
             <h1 className="text-xl md:text-2xl font-bold uppercase">Matteo Di Pierro</h1>
-            <p className="text-xs text-terminal-cyan font-bold tracking-wider">SOFTWARE ENGINEER // SYSTEMS ARCHITECT</p>
+            <p className="text-xs text-terminal-cyan font-bold tracking-wider">SOFTWARE ENGINEER</p>
             <div className="text-[10px] opacity-60 space-y-0.5">
               <p>UID: 1000 (matteo)</p>
-              <p>LOC: MILAN -&gt; WORLD</p>
+              <p>LOC: MILAN</p>
             </div>
           </div>
         </div>
         <div className="mt-6 border-l-2 terminal-border pl-4 space-y-4 text-sm leading-relaxed">
-          <p>I build robust, low-latency systems with a focus on performance and minimalist architecture. My philosophy is rooted in the efficiency of the terminal and the raw honesty of brutalist design.</p>
-          <p>Currently specializing in high-throughput data pipelines and distributed compute environments.<span className="cursor-block" /></p>
+          <p>I'm a Senior Software Engineer with 7+ years of experience building scalable distributed systems.</p>
+          <p>Specialized in high-throughput microservices architectures, cloud-native technologies, and container security.</p>
+          <p>Passionate about working with cutting-edge technologies and tackling complex engineering challenges.<span className="cursor-block" /></p>
         </div>
       </Card>
 
@@ -385,11 +387,11 @@ export default function App() {
 
         {/* Social Links */}
         <div className="flex items-center gap-6 order-1 md:order-2">
-          <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-terminal-cyan transition-colors group">
+          <a href="https://github.com/dippie8" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-terminal-cyan transition-colors group">
             <Github className="w-3.5 h-3.5" />
             <span className="hidden xs:inline group-hover:underline">GITHUB</span>
           </a>
-          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-terminal-cyan transition-colors group">
+          <a href="linkedin.com/in/matteo-di-pierro/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-terminal-cyan transition-colors group">
             <Linkedin className="w-3.5 h-3.5" />
             <span className="hidden xs:inline group-hover:underline">LINKEDIN</span>
           </a>
