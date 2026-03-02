@@ -1,0 +1,410 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { 
+  Terminal, 
+  Cpu, 
+  Globe, 
+  Code2, 
+  Database, 
+  Layers, 
+  Play, 
+  Lock, 
+  X, 
+  MapPin, 
+  Activity,
+  ChevronRight,
+  Monitor,
+  Github,
+  Linkedin,
+  Mail,
+  ExternalLink
+} from 'lucide-react';
+
+// --- Types ---
+type View = 'ROOT' | 'DASHBOARD';
+
+interface TravelLocation {
+  id: string;
+  name: string;
+  coords: { top: string; left: string };
+  photo: string;
+  info: string;
+  isCurrent?: boolean;
+}
+
+// --- Constants ---
+const TRAVEL_LOCATIONS: TravelLocation[] = [
+  { id: 'madagascar', name: 'Madagascar', coords: { top: '70%', left: '63%' }, photo: 'https://picsum.photos/seed/madagascar/400/225', info: 'Baobab Alley & Lemurs' },
+  { id: 'costarica', name: 'Costa Rica', coords: { top: '50%', left: '26%' }, photo: 'https://picsum.photos/seed/costarica/400/225', info: 'Pura Vida & Rainforests' },
+  { id: 'australia', name: 'Australia', coords: { top: '75%', left: '88%' }, photo: 'https://picsum.photos/seed/australia/400/225', info: 'Great Barrier Reef' },
+  { id: 'cookislands', name: 'Cook Islands', coords: { top: '70%', left: '8%' }, photo: 'https://picsum.photos/seed/cookislands/400/225', info: 'Pacific Paradise' },
+  { id: 'tanzania', name: 'Tanzania', coords: { top: '62%', left: '59%' }, photo: 'https://picsum.photos/seed/tanzania/400/225', info: 'Serengeti & Kilimanjaro' },
+  { id: 'milan', name: 'Milan, IT', coords: { top: '35%', left: '52%' }, photo: '', info: 'Current Base', isCurrent: true },
+];
+
+// --- Components ---
+
+const Scanline = () => <div className="scanline" />;
+
+const TerminalHeader = ({ title, onClose, variant = 'green' }: { title: string; onClose?: () => void; variant?: 'green' | 'cyan' }) => (
+  <div className={`${variant === 'green' ? 'terminal-header' : 'terminal-header-cyan'} px-3 py-1 flex justify-between items-center text-[10px] font-bold uppercase tracking-widest`}>
+    <span>{title}</span>
+    {onClose && <X className="w-3 h-3 cursor-pointer" onClick={onClose} />}
+  </div>
+);
+
+const Card = ({ title, children, className = "", variant = 'green', noPadding = false }: { title: string; children: React.ReactNode; className?: string; variant?: 'green' | 'cyan'; noPadding?: boolean }) => (
+  <section className={`terminal-border${variant === 'cyan' ? '-cyan' : ''} flex flex-col relative overflow-hidden bg-black/60 backdrop-blur-md ${className}`}>
+    <TerminalHeader title={title} variant={variant} />
+    <div className={`flex-1 ${noPadding ? '' : 'p-4 md:p-6'} ${noPadding ? 'overflow-hidden' : 'overflow-y-auto custom-scrollbar'}`}>
+      {children}
+    </div>
+  </section>
+);
+
+const RootView = ({ onEnter }: { onEnter: () => void }) => (
+  <motion.div 
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    exit={{ opacity: 0 }}
+    className="flex-1 flex flex-col items-center justify-center relative px-4"
+  >
+    <div className="text-center space-y-4 mb-12">
+      <motion.h1 
+        initial={{ y: 20 }}
+        animate={{ y: 0 }}
+        className="text-4xl md:text-7xl font-bold tracking-tighter text-[#00FF41] glitch-text"
+      >
+        MATTEO DI PIERRO
+      </motion.h1>
+      <motion.p 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.8 }}
+        transition={{ delay: 0.5 }}
+        className="text-lg md:text-2xl font-light tracking-[0.3em] text-terminal-cyan"
+      >
+        SOFTWARE ENGINEER
+      </motion.p>
+    </div>
+
+    <motion.button
+      whileHover={{ scale: 1.05, boxShadow: '0 0 20px rgba(0, 255, 65, 0.4)' }}
+      whileTap={{ scale: 0.95 }}
+      onClick={onEnter}
+      className="group relative flex items-center gap-4 px-8 py-4 border-2 terminal-border hover:bg-[#00FF41] hover:text-black transition-all duration-300"
+    >
+      <span className="text-lg font-bold tracking-widest">&gt; RUN DASHBOARD.SH</span>
+      <Terminal className="w-5 h-5 transition-transform group-hover:translate-x-2" />
+    </motion.button>
+
+    <div className="absolute bottom-8 left-8 text-[10px] opacity-30 font-mono space-y-1 hidden md:block">
+      <div>LAT: 45.4642° N</div>
+      <div>LNG: 9.1900° E</div>
+    </div>
+    <div className="absolute bottom-8 right-8 text-[10px] opacity-30 font-mono text-right space-y-1 hidden md:block">
+      <div>KERNEL: MT_4.2.0</div>
+      <div>SHELL: ZSH</div>
+    </div>
+  </motion.div>
+);
+
+const DashboardView = () => {
+  const [hoveredLocationId, setHoveredLocationId] = useState<string | null>(null);
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0 }}
+      className="flex-1 p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 overflow-y-auto md:overflow-hidden md:max-h-[calc(100vh-80px)]"
+    >
+      {/* Bio Section */}
+      <Card title="matteo_bio.sh">
+        <div className="flex flex-col md:flex-row gap-6 items-start">
+          <div className="terminal-border p-1 bg-black shrink-0">
+            <img 
+              alt="Matteo Profile" 
+              className="w-24 h-24 md:w-32 md:h-32 object-cover grayscale brightness-125 contrast-150" 
+              src="https://picsum.photos/seed/matteo/300/300"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-xl md:text-2xl font-bold uppercase">Matteo Di Pierro</h1>
+            <p className="text-xs text-terminal-cyan font-bold tracking-wider">SOFTWARE ENGINEER // SYSTEMS ARCHITECT</p>
+            <div className="text-[10px] opacity-60 space-y-0.5">
+              <p>UID: 1000 (matteo)</p>
+              <p>LOC: MILAN -&gt; WORLD</p>
+            </div>
+          </div>
+        </div>
+        <div className="mt-6 border-l-2 terminal-border pl-4 space-y-4 text-sm leading-relaxed">
+          <p>I build robust, low-latency systems with a focus on performance and minimalist architecture. My philosophy is rooted in the efficiency of the terminal and the raw honesty of brutalist design.</p>
+          <p>Currently specializing in high-throughput data pipelines and distributed compute environments.<span className="cursor-block" /></p>
+        </div>
+      </Card>
+
+      {/* Career Section */}
+      <Card title="ls -la /mnt/career" variant="cyan">
+        <div className="font-mono text-[11px] space-y-4">
+          <div className="opacity-50">total 48</div>
+          
+          <div className="space-y-2">
+            <div className="flex gap-4">
+              <span className="w-20 opacity-50">drwxr-xr-x</span>
+              <span className="w-16 text-terminal-cyan font-bold">2021-24</span>
+              <span className="text-[#00FF41]">SENIOR_DEV_CORP.bin</span>
+            </div>
+            <div className="pl-4 opacity-70 border-l border-[#00FF41]/20 ml-2 space-y-1">
+              <p>&gt; Scaled microservices to 5M+ concurrent users</p>
+              <p>&gt; Optimized garbage collection routines in Go</p>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex gap-4">
+              <span className="w-20 opacity-50">drwxr-xr-x</span>
+              <span className="w-16 text-terminal-cyan font-bold">2018-21</span>
+              <span className="text-[#00FF41]">BACKEND_LEAD_NET.sys</span>
+            </div>
+            <div className="pl-4 opacity-70 border-l border-[#00FF41]/20 ml-2 space-y-1">
+              <p>&gt; Led migration from monolith to Kubernetes</p>
+              <p>&gt; Reduced server costs by 30% via Rust re-writes</p>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#00FF41]/20">
+            <div className="flex gap-2 mb-3">
+              <span className="opacity-50">matteo@terminal:~$</span>
+              <span className="animate-pulse">cat stack.cfg</span>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+              {['RUST', 'GOLANG', 'C++', 'LINUX_X64', 'DOCKER', 'POSTGRES'].map(tech => (
+                <div key={tech} className="bg-cyan-900/20 p-1.5 border border-terminal-cyan/50 text-center text-[9px] font-bold hover:bg-terminal-cyan/20 transition-colors text-terminal-cyan">
+                  {tech}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* Projects Section */}
+      <Card title="~/projects_active">
+        <div className="flex flex-col gap-4">
+          {[
+            { id: '01', name: 'NEURAL_GRID_OS', status: 'STABLE', desc: 'A decentralized operating system kernel for distributed edge nodes.', color: 'text-terminal-cyan', borderColor: 'border-terminal-cyan' },
+            { id: '02', name: 'PROTOCOL_Z', status: 'BETA', desc: 'Ultra-secure p2p communication protocol with ephemeral key exchange.', color: 'text-[#00FF41]', borderColor: 'border-[#00FF41]' },
+            { id: '03', name: 'VOID_RENDERER', status: 'LOCKED', desc: 'Hardware-accelerated ray tracing engine for terminal-based visuals.', color: 'opacity-50', borderColor: 'border-[#00FF41]/30', locked: true }
+          ].map(project => (
+            <div key={project.id} className={`terminal-border${project.id === '01' ? '-cyan' : ''} p-4 group hover:bg-[#00FF41]/5 transition-colors`}>
+              <div className="flex justify-between items-start mb-2">
+                <span className="text-xs font-bold">[{project.id}] {project.name}</span>
+                <span className={`text-[9px] border px-1 font-bold ${project.color} ${project.borderColor}`}>{project.status}</span>
+              </div>
+              <p className="text-[10px] opacity-70 mb-4">{project.desc}</p>
+              <button 
+                disabled={project.locked}
+                className={`w-full py-2 text-[10px] font-bold border ${project.id === '01' ? 'terminal-border-cyan hover:bg-terminal-cyan' : 'terminal-border hover:bg-[#00FF41]'} transition-all flex items-center justify-center gap-2 ${project.locked ? 'opacity-40 cursor-not-allowed' : 'hover:text-black'}`}
+              >
+                {project.locked ? <Lock className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                [{project.locked ? 'LOCKED' : 'RUN'}]
+              </button>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {/* Map Section */}
+      <Card title="geo_tracker_live.map" variant="cyan" className="h-[350px] md:h-full" noPadding>
+        <div className="h-full w-full relative bg-[#050505] overflow-hidden">
+          {/* Grid Background */}
+          <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'linear-gradient(#00FFFF 1px, transparent 1px), linear-gradient(90deg, #00FFFF 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
+          
+          <div className="absolute inset-0 flex items-center justify-center">
+            {/* World Map Background - Using a high-contrast version and simpler filters */}
+            <img 
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/World_map_-_low_resolution.svg/1200px-World_map_-_low_resolution.svg.png" 
+              alt="World Map" 
+              className="w-full h-full object-fill opacity-50 invert brightness-150 contrast-150"
+              referrerPolicy="no-referrer"
+            />
+
+            {/* Travel Markers */}
+            {TRAVEL_LOCATIONS.map((loc) => (
+              <div 
+                key={loc.id} 
+                className={`absolute group ${hoveredLocationId === loc.id ? 'z-50' : 'z-10'}`}
+                style={{ top: loc.coords.top, left: loc.coords.left }}
+                onMouseEnter={() => setHoveredLocationId(loc.id)}
+                onMouseLeave={() => setHoveredLocationId(null)}
+              >
+                <div className="relative -translate-x-1/2 -translate-y-1/2">
+                  {loc.isCurrent ? (
+                    <div className="relative">
+                      <div className="w-4 h-4 bg-terminal-cyan rounded-full animate-ping absolute" />
+                      <div className="w-4 h-4 bg-terminal-cyan rounded-full relative z-10 shadow-[0_0_15px_#00FFFF] flex items-center justify-center">
+                        <div className="w-1.5 h-1.5 bg-black rounded-full" />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <div className="w-3 h-3 bg-[#00FF41] rounded-full relative z-10 shadow-[0_0_10px_#00FF41]" />
+                    </div>
+                  )}
+                  
+                  {/* Photo Overlay Tooltip (only for non-current locations) */}
+                  {!loc.isCurrent && (
+                    <div className={`absolute ${parseInt(loc.coords.top) < 45 ? 'top-6' : 'bottom-6'} ${parseInt(loc.coords.left) > 75 ? 'right-0' : parseInt(loc.coords.left) < 25 ? 'left-0' : 'left-1/2 -translate-x-1/2'} w-36 md:w-44 terminal-border-cyan bg-black p-1 z-50 shadow-[0_0_40px_rgba(0,255,255,0.6)] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none scale-90 group-hover:scale-100`}>
+                      <div className="flex justify-between items-center mb-1 pb-1 border-b border-terminal-cyan/30">
+                        <span className="text-[6px] font-bold text-terminal-cyan uppercase truncate pr-2">{loc.name}</span>
+                        <ExternalLink className="w-2 h-2 text-terminal-cyan shrink-0" />
+                      </div>
+                      <img 
+                        alt={loc.name} 
+                        className="w-full aspect-video object-cover grayscale brightness-110 border border-terminal-cyan/20 mb-1" 
+                        src={loc.photo}
+                        referrerPolicy="no-referrer"
+                      />
+                      <p className="text-[5px] text-terminal-cyan uppercase font-bold tracking-tight bg-cyan-900/50 p-1 text-center leading-tight">
+                        {loc.info}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Simple Label for Current Location */}
+                  {loc.isCurrent && (
+                    <div className={`absolute ${parseInt(loc.coords.top) < 45 ? 'top-6' : 'bottom-6'} left-1/2 -translate-x-1/2 whitespace-nowrap bg-terminal-cyan text-black text-[6px] font-bold px-1 py-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-50 shadow-[0_0_10px_#00FFFF]`}>
+                      NODE_ACTIVE: {loc.name}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="absolute bottom-3 left-3 p-1.5 bg-black/90 border terminal-border-cyan text-[7px] space-y-0.5 backdrop-blur-md z-20">
+            <div className="flex gap-3 text-terminal-cyan">
+              <span className="flex items-center gap-1"><MapPin className="w-2 h-2" /> GEO_V4.0</span>
+              <span className="opacity-20">|</span>
+              <span>NODES: {TRAVEL_LOCATIONS.length}</span>
+            </div>
+            <div className="text-[#00FF41] font-bold flex items-center gap-1">
+              <Activity className="w-2 h-2" /> UPLINK: SECURE
+            </div>
+          </div>
+        </div>
+      </Card>
+    </motion.div>
+  );
+};
+
+export default function App() {
+  const [view, setView] = useState<View>('ROOT');
+
+  return (
+    <div className="min-h-screen flex flex-col relative selection:bg-terminal-cyan selection:text-black">
+      <Scanline />
+      
+      {/* Top Navigation */}
+      <header className="border-b terminal-border bg-black z-50 sticky top-0">
+        <nav className="flex h-12">
+          <div className="hidden md:flex flex-1 items-center px-6 text-[10px] opacity-40 font-mono tracking-widest">
+            SYS_STATUS: READY // M_DP_OS_V1.0
+          </div>
+          <div className="flex w-full md:w-auto">
+            <button 
+              onClick={() => setView('ROOT')}
+              className={`flex-1 md:flex-none flex items-center px-6 md:px-8 border-l terminal-border text-[10px] font-bold transition-all ${view === 'ROOT' ? 'bg-[#00FF41] text-black' : 'opacity-50 hover:opacity-100 hover:bg-[#00FF41]/10'}`}
+            >
+              00. ROOT
+            </button>
+            <button 
+              onClick={() => setView('DASHBOARD')}
+              className={`flex-1 md:flex-none flex items-center px-6 md:px-8 border-l terminal-border text-[10px] font-bold transition-all ${view === 'DASHBOARD' ? 'bg-terminal-cyan text-black border-terminal-cyan' : 'opacity-50 hover:opacity-100 hover:bg-terminal-cyan/10'}`}
+            >
+              01. DASHBOARD
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col relative">
+        <AnimatePresence mode="wait">
+          {view === 'ROOT' ? (
+            <div key="root" className="flex-1 flex flex-col">
+              <RootView onEnter={() => setView('DASHBOARD')} />
+            </div>
+          ) : (
+            <div key="dashboard" className="flex-1 flex flex-col">
+              <DashboardView />
+            </div>
+          )}
+        </AnimatePresence>
+      </main>
+
+      {/* Footer Status Bar with Social Links */}
+      <footer className="terminal-border border-t bg-black px-4 md:px-6 py-2 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-0 text-[9px] md:text-[10px] z-50 sticky bottom-0">
+        <div className="flex gap-4 md:gap-8 order-2 md:order-1">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 bg-[#00FF41] rounded-full shadow-[0_0_5px_#00FF41] animate-pulse" />
+            <span className="hidden sm:inline">SYSTEM:</span> ONLINE
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-terminal-cyan font-bold">UPTIME:</span>
+            <span>
+              {
+                (() => {
+                  // Reference date: 1994-12-26 00:15:00 CET (Central European Time)
+                  // CET is UTC+1; we'll use Date.UTC for precision.
+                  const ref = Date.UTC(1994, 11, 26, 23, 15, 0); // 23:15 UTC is 00:15 CET
+                  const now = Date.now();
+                  let diff = Math.floor((now - ref) / 1000); // difference in seconds
+
+                  const years = Math.floor(diff / (365.25 * 24 * 3600));
+                  diff -= years * 365.25 * 24 * 3600;
+                  const days = Math.floor(diff / (24 * 3600));
+                  diff -= days * 24 * 3600;
+                  const hours = Math.floor(diff / 3600);
+                  diff -= hours * 3600;
+                  const minutes = Math.floor(diff / 60);
+                  const seconds = diff % 60;
+
+                  return `${years}y ${days}d ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                })()
+              }
+            </span>
+          </div>
+        </div>
+
+        {/* Social Links */}
+        <div className="flex items-center gap-6 order-1 md:order-2">
+          <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-terminal-cyan transition-colors group">
+            <Github className="w-3.5 h-3.5" />
+            <span className="hidden xs:inline group-hover:underline">GITHUB</span>
+          </a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-terminal-cyan transition-colors group">
+            <Linkedin className="w-3.5 h-3.5" />
+            <span className="hidden xs:inline group-hover:underline">LINKEDIN</span>
+          </a>
+          <a href="mailto:matteo.dipierro@proton.me" className="flex items-center gap-2 hover:text-terminal-cyan transition-colors group">
+            <Mail className="w-3.5 h-3.5" />
+            <span className="hidden xs:inline group-hover:underline">EMAIL</span>
+          </a>
+        </div>
+
+        <div className="hidden md:flex gap-6 opacity-40 font-mono order-3">
+          <span>PID: 4092</span>
+          <span>TTY: /DEV/PTS/0</span>
+          <span>MEM: 420.5MB</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
