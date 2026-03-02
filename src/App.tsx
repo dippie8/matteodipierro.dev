@@ -215,9 +215,9 @@ const DashboardView = () => {
       <Card title="~/projects_active">
         <div className="flex flex-col gap-4">
           {[
-            { id: '01', name: 'NEURAL_GRID_OS', status: 'STABLE', desc: 'A decentralized operating system kernel for distributed edge nodes.', color: 'text-terminal-cyan', borderColor: 'border-terminal-cyan' },
-            { id: '02', name: 'PROTOCOL_Z', status: 'BETA', desc: 'Ultra-secure p2p communication protocol with ephemeral key exchange.', color: 'text-[#00FF41]', borderColor: 'border-[#00FF41]' },
-            { id: '03', name: 'VOID_RENDERER', status: 'LOCKED', desc: 'Hardware-accelerated ray tracing engine for terminal-based visuals.', color: 'opacity-50', borderColor: 'border-[#00FF41]/30', locked: true }
+            { id: '01', name: 'TABLE_FOOTBALL_TOURNAMENTS', status: 'STABLE', desc: 'Mobile app for managing table football tournaments & statistics. Tech: Flutter, Go, GraphQL, MongoDB, CircleCI.', color: 'text-terminal-cyan', borderColor: 'border-terminal-cyan' },
+            { id: '02', name: 'ONLINE_CONDO_MEETING', status: 'LOCKED', desc: 'Serverless web app for video conferencing & voting in condominium meetings. Tech: VueJS, Zoom SDK, MongoDB, AWS Lambda, API Gateway.', color: 'opacity-50', borderColor: 'border-[#00FF41]/30', locked: true },
+            { id: '03', name: 'BOTBUSTER', status: 'LEGACY', desc: 'Web app using AI to detect Twitter bots and infer their intent (spam/NSFW/fake news). Tech: Python, Flask, Angular.', color: 'text-[#00FF41]', borderColor: 'border-[#00FF41]' }
           ].map(project => (
             <div key={project.id} className={`terminal-border${project.id === '01' ? '-cyan' : ''} p-4 group hover:bg-[#00FF41]/5 transition-colors`}>
               <div className="flex justify-between items-start mb-2">
