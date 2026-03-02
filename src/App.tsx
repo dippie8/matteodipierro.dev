@@ -159,12 +159,14 @@ const DashboardView = () => {
           <div className="space-y-2">
             <div className="flex gap-4">
               <span className="w-20 opacity-50">drwxr-xr-x</span>
-              <span className="w-16 text-terminal-cyan font-bold">2021-24</span>
-              <span className="text-[#00FF41]">SENIOR_DEV_CORP.bin</span>
+              <span className="w-16 text-terminal-cyan font-bold">2021-NOW</span>
+              <span className="text-[#00FF41]">SYSDIG.bin</span>
             </div>
             <div className="pl-4 opacity-70 border-l border-[#00FF41]/20 ml-2 space-y-1">
-              <p>&gt; Scaled microservices to 5M+ concurrent users</p>
-              <p>&gt; Optimized garbage collection routines in Go</p>
+              <p>&gt; Senior Software Engineer, Vulnerability Management platform</p>
+              <p>&gt; Designed core scan engine handling 60-120 scans/sec</p>
+              <p>&gt; Built vuln DB & matching libs for richer analysis</p>
+              <p>&gt; Reduced scan load by ~80% via feed impact detection</p>
             </div>
           </div>
 
@@ -172,11 +174,24 @@ const DashboardView = () => {
             <div className="flex gap-4">
               <span className="w-20 opacity-50">drwxr-xr-x</span>
               <span className="w-16 text-terminal-cyan font-bold">2018-21</span>
-              <span className="text-[#00FF41]">BACKEND_LEAD_NET.sys</span>
+              <span className="text-[#00FF41]">QUANTYCA_DATA_AT_CORE.sys</span>
             </div>
             <div className="pl-4 opacity-70 border-l border-[#00FF41]/20 ml-2 space-y-1">
-              <p>&gt; Led migration from monolith to Kubernetes</p>
-              <p>&gt; Reduced server costs by 30% via Rust re-writes</p>
+              <p>&gt; Software Engineer building cloud web apps & data pipelines</p>
+              <p>&gt; Implemented monitoring & automation with Elastic Stack</p>
+              <p>&gt; Developed Kafka-based stream processing solutions</p>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex gap-4">
+              <span className="w-20 opacity-50">drwxr-xr-x</span>
+              <span className="w-16 text-terminal-cyan font-bold">2013-18</span>
+              <span className="text-[#00FF41]">POLIMI_CS_ENG.edu</span>
+            </div>
+            <div className="pl-4 opacity-70 border-l border-[#00FF41]/20 ml-2 space-y-1">
+              <p>&gt; BSc & MSc in Computer Science and Engineering</p>
+              <p>&gt; AI specialization at Politecnico di Milano</p>
             </div>
           </div>
 
@@ -186,7 +201,7 @@ const DashboardView = () => {
               <span className="animate-pulse">cat stack.cfg</span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {['RUST', 'GOLANG', 'C++', 'LINUX_X64', 'DOCKER', 'POSTGRES'].map(tech => (
+              {['GO', 'KUBERNETES', 'DOCKER', 'POSTGRESQL', 'ELASTICSEARCH', 'KAFKA', 'PYTHON', 'JAVA', 'AWS', 'NATS', 'REDIS', 'PROMETHEUS'].map(tech => (
                 <div key={tech} className="bg-cyan-900/20 p-1.5 border border-terminal-cyan/50 text-center text-[9px] font-bold hover:bg-terminal-cyan/20 transition-colors text-terminal-cyan">
                   {tech}
                 </div>
