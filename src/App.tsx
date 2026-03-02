@@ -48,6 +48,8 @@ const TRAVEL_LOCATIONS: TravelLocation[] = [
   { id: 'milan', name: 'Milan, IT', coords: { top: '35%', left: '52%' }, photo: '', info: 'Current Base', isCurrent: true },
 ];
 
+const PROJECT_RUN_LINK_PLACEHOLDER = 'https://replace-me.invalid';
+
 // --- Components ---
 
 const Scanline = () => <div className="scanline" />;
@@ -215,9 +217,9 @@ const DashboardView = () => {
       <Card title="~/projects_active">
         <div className="flex flex-col gap-4">
           {[
-            { id: '01', name: 'TABLE_FOOTBALL_TOURNAMENTS', status: 'STABLE', desc: 'Mobile app for managing table football tournaments & statistics. Tech: Flutter, Go, GraphQL, MongoDB, CircleCI.', color: 'text-terminal-cyan', borderColor: 'border-terminal-cyan' },
+            { id: '01', name: 'TABLE_FOOTBALL_TOURNAMENTS', status: 'STABLE', desc: 'Mobile app for managing table football tournaments & statistics. Tech: Flutter, Go, GraphQL, MongoDB, CircleCI.', color: 'text-terminal-cyan', borderColor: 'border-terminal-cyan', runHref: 'https://github.com/dippie8/fubalapp-graphql' },
             { id: '02', name: 'ONLINE_CONDO_MEETING', status: 'LOCKED', desc: 'Serverless web app for video conferencing & voting in condominium meetings. Tech: VueJS, Zoom SDK, MongoDB, AWS Lambda, API Gateway.', color: 'opacity-50', borderColor: 'border-[#00FF41]/30', locked: true },
-            { id: '03', name: 'BOTBUSTER', status: 'LEGACY', desc: 'Web app using AI to detect Twitter bots and infer their intent (spam/NSFW/fake news). Tech: Python, Flask, Angular.', color: 'text-[#00FF41]', borderColor: 'border-[#00FF41]' }
+            { id: '03', name: 'BOTBUSTER', status: 'LEGACY', desc: 'Web app using AI to detect Twitter bots and infer their intent (spam/NSFW/fake news). Tech: Python, Flask, Angular.', color: 'text-[#00FF41]', borderColor: 'border-[#00FF41]', runHref: 'https://github.com/dippie8/botbuster' }
           ].map(project => (
             <div key={project.id} className={`terminal-border${project.id === '01' ? '-cyan' : ''} p-4 group hover:bg-[#00FF41]/5 transition-colors`}>
               <div className="flex justify-between items-start mb-2">
@@ -225,13 +227,26 @@ const DashboardView = () => {
                 <span className={`text-[9px] border px-1 font-bold ${project.color} ${project.borderColor}`}>{project.status}</span>
               </div>
               <p className="text-[10px] opacity-70 mb-4">{project.desc}</p>
-              <button 
-                disabled={project.locked}
-                className={`w-full py-2 text-[10px] font-bold border ${project.id === '01' ? 'terminal-border-cyan hover:bg-terminal-cyan' : 'terminal-border hover:bg-[#00FF41]'} transition-all flex items-center justify-center gap-2 ${project.locked ? 'opacity-40 cursor-not-allowed' : 'hover:text-black'}`}
-              >
-                {project.locked ? <Lock className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                [{project.locked ? 'LOCKED' : 'RUN'}]
-              </button>
+              {project.locked ? (
+                <button
+                  disabled
+                  className={`w-full py-2 text-[10px] font-bold border ${project.id === '01' ? 'terminal-border-cyan hover:bg-terminal-cyan' : 'terminal-border hover:bg-[#00FF41]'} transition-all flex items-center justify-center gap-2 opacity-40 cursor-not-allowed`}
+                >
+                  <Lock className="w-3 h-3" />
+                  [LOCKED]
+                </button>
+              ) : (
+                <a
+                  href={project.runHref ?? PROJECT_RUN_LINK_PLACEHOLDER}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Run ${project.name}`}
+                  className={`w-full py-2 text-[10px] font-bold border ${project.id === '01' ? 'terminal-border-cyan hover:bg-terminal-cyan' : 'terminal-border hover:bg-[#00FF41]'} transition-all flex items-center justify-center gap-2 hover:text-black`}
+                >
+                  <Play className="w-3 h-3" />
+                  [RUN]
+                </a>
+              )}
             </div>
           ))}
         </div>
