@@ -311,7 +311,8 @@ const DashboardView = () => {
           {[
             { id: '01', name: 'TABLE_FOOTBALL_TOURNAMENTS', status: 'STABLE', desc: 'Mobile app for managing table football tournaments & statistics. Tech: Flutter, Go, GraphQL, MongoDB, CircleCI.', color: 'text-terminal-cyan', borderColor: 'border-terminal-cyan', runHref: 'https://github.com/dippie8/fubalapp-graphql' },
             { id: '02', name: 'ONLINE_CONDO_MEETING', status: 'PRIVATE', desc: 'Serverless web app for video conferencing & voting in condominium meetings. Tech: VueJS, Zoom SDK, MongoDB, AWS Lambda, API Gateway.', color: 'opacity-50', borderColor: 'border-[#00FF41]/30', locked: true },
-            { id: '03', name: 'BOTBUSTER', status: 'LEGACY', desc: 'Web app using AI to detect Twitter bots and infer their intent (spam/NSFW/fake news). Tech: Python, Flask, Angular.', color: 'text-[#00FF41]', borderColor: 'border-[#00FF41]', runHref: 'https://github.com/dippie8/botbuster' }
+            { id: '03', name: 'BOTBUSTER', status: 'PRIVATE', desc: 'Web app using AI to detect Twitter bots and infer their intent (spam/NSFW/fake news). Tech: Python, Flask, Angular.', color: 'opacity-50', borderColor: 'border-[#00FF41]/30', locked: true },
+            // { id: '03', name: 'BOTBUSTER', status: 'LEGACY', desc: 'Web app using AI to detect Twitter bots and infer their intent (spam/NSFW/fake news). Tech: Python, Flask, Angular.', color: 'text-[#00FF41]', borderColor: 'border-[#00FF41]', runHref: 'https://github.com/dippie8/botbuster' }
           ].map(project => (
             <div key={project.id} className={`terminal-border${project.id === '01' ? '-cyan' : ''} p-4 group hover:bg-[#00FF41]/5 transition-colors`}>
               <div className="flex justify-between items-start mb-2">
@@ -518,7 +519,7 @@ export default function App() {
             <Github className="w-3.5 h-3.5" />
             <span className="hidden xs:inline group-hover:underline">GITHUB</span>
           </a>
-          <a href="linkedin.com/in/matteo-di-pierro/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-terminal-cyan transition-colors group">
+          <a href="https://linkedin.com/in/matteo-di-pierro/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-terminal-cyan transition-colors group">
             <Linkedin className="w-3.5 h-3.5" />
             <span className="hidden xs:inline group-hover:underline">LINKEDIN</span>
           </a>
