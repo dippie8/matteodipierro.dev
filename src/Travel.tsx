@@ -17,7 +17,7 @@ interface TravelLocation {
 }
 
 // --- Constants ---
-const TRAVEL_LOCATIONS: TravelLocation[] = [
+export const TRAVEL_LOCATIONS: TravelLocation[] = [
   {
     id: "madagascar",
     name: "Madagascar",
