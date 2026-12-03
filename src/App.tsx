@@ -5,6 +5,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, Braces, CornerDownLeft, Github, Layers3, Linkedin, LockKeyhole, Mail, MapPin, Terminal } from "lucide-react";
 import Portrait from "./Portrait";
+import Uptime from "./Uptime";
 import ProfileTerminal from "./ProfileTerminal";
 import Travel, { TravelPreview } from "./Travel";
 import avatar from "./assets/profile.jpg";
@@ -82,7 +83,7 @@ function Overview() {
   return <div className="overview">
     <section className="overview-panel bio">
       <div className="bio-intro"><img src={avatar} alt="Matteo at his desk with a keyboard and rubber duck" width="460" height="460" />
-        <div><h1>Matteo Di Pierro</h1><p className="role">Senior Software Engineer</p><p className="location"><MapPin size={15} aria-hidden="true" />Milan, Italy</p></div>
+        <div><h1>Matteo <span className="surname">Di Pierro</span></h1><p className="role">Senior Software Engineer</p><p className="location"><MapPin size={15} aria-hidden="true" />Milan, Italy</p></div>
       </div>
       <p>I build distributed systems, from high-throughput microservices to cloud-native container security.</p>
       <Stack />
@@ -152,7 +153,8 @@ export default function App() {
       </div>}
     </main>
     {section !== "terminal" && <footer><div className="wrap footer-inner"><span className="location"><MapPin aria-hidden="true" size={16} />Milan, Italy</span>
-      <span className="footer-experience">7+ years in software engineering</span>
+      <span className="footer-experience">8+ years in software engineering</span>
+      <Uptime />
       <div className="footer-links"><a href={github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={14} aria-hidden="true" /></a><a href={email}>Email <ArrowUpRight size={14} aria-hidden="true" /></a></div>
     </div></footer>}
   </div>;

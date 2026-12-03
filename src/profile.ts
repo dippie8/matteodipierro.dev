@@ -18,7 +18,7 @@ export const projects = [
   { name: "Table football tournaments", description: "A mobile app for managing table football tournaments and tracking match statistics.",
     stack: "Flutter, Go, GraphQL, MongoDB, CircleCI", href: "https://github.com/dippie8/fubalapp-graphql" },
   { name: "Online condo meeting", description: "Video conferencing and voting for condominium meetings in a serverless web app.",
-    stack: "VueJS, Zoom SDK, MongoDB, AWS Lambda, API Gateway" },
+    stack: "VueJS, Zoom SDK, MongoDB, AWS Lambda" },
   { name: "Botbuster", description: "A web app that uses AI to detect Twitter bots and identify their intent, including spam, NSFW content and fake news.",
     stack: "Python, Flask, Angular" },
 ];
