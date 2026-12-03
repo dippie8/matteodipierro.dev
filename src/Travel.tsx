@@ -63,6 +63,18 @@ export const TRAVEL_LOCATIONS: TravelLocation[] = [
   },
 ];
 
+export function TravelPreview() {
+  return <section className="overview-panel travel-summary">
+    <h2><a href="#travel">Travel map <ArrowUpRight aria-hidden="true" size={17} /></a></h2>
+    <a className="map-preview" href="#travel" aria-label="Explore the five trips and Milan on the travel map">
+      <span className="world-map"><img src={worldMap} alt="" width="1200" height="784" />
+        {TRAVEL_LOCATIONS.map(location => <span key={location.id} className={location.isCurrent ? "map-dot base" : "map-dot"}
+          style={location.coords} />)}
+      </span>
+    </a>
+  </section>;
+}
+
 export default function Travel() {
   const [selected, setSelected] = useState(TRAVEL_LOCATIONS[0]);
   const [preview, setPreview] = useState<TravelLocation | null>(null);
@@ -75,7 +87,7 @@ export default function Travel() {
 
   return (
     <section id="travel" aria-labelledby="travel-title" className="section">
-      <div className="section-head"><h2 id="travel-title">Travel map</h2><Navigation aria-hidden="true" /></div>
+      <div className="section-head"><h1 id="travel-title">Travel map</h1><Navigation aria-hidden="true" /></div>
       <div className="atlas">
         <div className="map-board">
           <div className="world-map">
@@ -93,9 +105,9 @@ export default function Travel() {
           </div>
         </div>
         <figure className="travel-photo">
-          {place.photo
+          <div className="travel-media">{place.photo
             ? <img src={place.photo} alt={place.name} loading="lazy" />
-            : <div className="base-location"><MapPin aria-hidden="true" size={44} /></div>}
+            : <div className="base-location"><MapPin aria-hidden="true" size={44} /></div>}</div>
           <figcaption aria-live="polite">
             <div><strong>{place.name}</strong><span>{place.info}</span></div>
             {place.photo && <a className="text-link" href={place.photo} target="_blank" rel="noopener noreferrer"

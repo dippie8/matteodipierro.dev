@@ -5,7 +5,7 @@ import { TRAVEL_LOCATIONS } from "./Travel";
 
 type Result = { name: string; detail: string; href?: string };
 type Entry = { command: string; results: Result[] };
-const areas = ["dashboard", "work", "stack", "projects", "travel", "contact", "terminal"];
+const areas = ["overview", "work", "stack", "projects", "travel", "contact", "terminal"];
 const catalog: Record<string, Result[]> = {
   whoami: [{ name: "Matteo Di Pierro", detail: "Senior Software Engineer in Milan, Italy. 7+ years in distributed systems, microservices and container security.", href: "#work" }],
   work: experience.map(job => ({ name: job.title, detail: [job.date, job.role, job.detail, job.title === "Sysdig" ? "60 to 120 scans/s. ~80% scan load reduction." : ""].filter(Boolean).join(" · "), href: "#work" })),
@@ -17,7 +17,7 @@ const catalog: Record<string, Result[]> = {
 const help: Result[] = [
   { name: "search <words>", detail: "Find a company, technology, project or place. Plain keywords work too." },
   { name: "whoami / work / stack / projects / travel / contact", detail: "Read a section of the profile." },
-  { name: "open <section>", detail: "Navigate to a dashboard section, for example open travel." },
+  { name: "open <section>", detail: "Navigate to a profile section, for example open travel." },
   { name: "clear", detail: "Clear the terminal output. Use ↑ and ↓ to recall commands." },
 ];
 const words = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9]+/g) ?? [];
@@ -61,17 +61,19 @@ export default function ProfileTerminal({ visible }: { visible: boolean }) {
       return;
     }
     if (verb === "help" && !arg) results = help;
-    else if (verb === "open" && areas.includes(arg)) {
-      results = [{ name: "Opened " + arg, detail: "", href: "#" + arg }];
-      window.location.hash = arg;
+    else if (verb === "open" && (areas.includes(arg) || arg === "dashboard")) {
+      const target = arg === "overview" ? "dashboard" : arg;
+      results = [{ name: "Opened " + arg, detail: "", href: "#" + target }];
+      window.location.hash = target;
     } else if (verb === "open") results = [{ name: "Available sections", detail: areas.join(", ") }];
     else if (!arg && Object.hasOwn(catalog, verb)) results = catalog[verb];
     else results = search(verb === "search" ? arg : command);
     setEntries(previous => [...previous, { command, results }].slice(-30));
     input.current?.focus({ preventScroll: true });
   }
-  return <section className="session" aria-label="Profile terminal" hidden={!visible}>
-    <div className="session-bar"><span><Terminal size={17} aria-hidden="true" />Profile terminal</span>
+  if (!visible) return null;
+  return <section className="session" aria-label="Profile terminal">
+    <div className="session-bar"><h1><Terminal size={17} aria-hidden="true" />Profile terminal</h1>
       <button type="button" onClick={() => run("help")}>help</button></div>
     <div className="session-output" ref={output} role="log" aria-label="Command output" tabIndex={0}>
       {!entries.length ? <div className="session-welcome">

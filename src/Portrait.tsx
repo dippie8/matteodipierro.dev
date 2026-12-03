@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import cutout from "./assets/portrait-cutout.webp";
+import cutout from "./assets/tanzania-portrait.webp";
 
 const columns = 112;
 const rows = 77;
@@ -27,7 +27,7 @@ export default function Portrait() {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const base = document.createElement("canvas");
     const cells: Cell[] = [];
-    const tones = ["#22392c", "#345639", "#45774a", "#559757", "#69b865", "#80d975", "#a0ef8c", "#c5ffb1"];
+    const tones = ["#112317", "#233f29", "#385f3f", "#497f4d", "#63a962", "#82d87a", "#a3f398", "#d0ffc2"];
     const image = new Image();
     image.src = cutout;
 
@@ -49,6 +49,9 @@ export default function Portrait() {
       }
       for (const c of cells) {
         baseCtx.fillStyle = tones[c.tone];
+        baseCtx.globalAlpha = c.tone * .034;
+        baseCtx.fillRect(c.x * cellWidth, c.y * cellHeight, cellWidth, cellHeight);
+        baseCtx.globalAlpha = 1;
         baseCtx.fillText(c.glyph, (c.x + .5) * cellWidth, (c.y + .5) * cellHeight, cellWidth);
       }
       requestDraw();
@@ -110,10 +113,12 @@ export default function Portrait() {
       const { data } = sampler.getImageData(0, 0, columns, rows);
       for (let index = 0; index < columns * rows; index++) {
         const i = index * 4;
-        if (data[i + 3] < 110) continue;
+        const opacity = data[i + 3] / 255;
+        if (opacity < .12) continue;
         const light = (.25 * data[i] + .55 * data[i + 1] + .2 * data[i + 2]) / 255;
-        const tone = Math.min(7, Math.floor(Math.pow(light, .72) * 8));
-        cells.push({ x: index % columns, y: Math.floor(index / columns), tone, glyph: alphabet[index % alphabet.length] });
+        const exposure = Math.max(0, (light - .20) / .47);
+        const tone = Math.min(7, Math.floor(Math.pow(exposure, .85) * opacity * 8));
+        cells.push({ x: index % columns, y: Math.floor(index / columns), tone, glyph: tone < 2 ? "." : alphabet[index % alphabet.length] });
       }
       resize();
       setReady(true);
@@ -135,8 +140,8 @@ export default function Portrait() {
   }, [original]);
 
   return <figure className="portrait">
-    <div className="portrait-field" role="img" aria-label="Matteo at his keyboard with his rubber duck">
-      <img src={cutout} alt="" width="460" height="460" hidden={!original && ready} />
+    <div className="portrait-field" role="img" aria-label="Front-facing portrait of Matteo wearing a sun hat in Tanzania">
+      <img src={cutout} alt="" width="224" height="224" hidden={!original && ready} />
       {!original && <canvas ref={canvasRef} aria-hidden="true" />}
     </div>
     <figcaption className="switcher" aria-label="Portrait rendering">
