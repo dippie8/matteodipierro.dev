@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import cutout from "./assets/tanzania-portrait.webp";
+import tonesText from "./assets/portrait-tones.txt?raw";
 
 const columns = 112;
-const rows = 77;
+const toneRows = tonesText.trimEnd().split("\n");
+const rows = toneRows.length;
+const fallback = toneRows.map(row => row.replace(/[.0-7]/g, tone => tone === "." ? " " : ".:-=+*#@"[Number(tone)])).join("\n");
 const alphabet = "matteoDiPierro/Kong:ControlPlane.Go+Kubernetes*Docker@PostgreSQL";
 type Cell = { x: number; y: number; tone: number; glyph: string };
 
 export default function Portrait() {
-  const [original, setOriginal] = useState(false);
   const [ready, setReady] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (original || !canvas || !ctx) return;
+    if (!canvas || !ctx) return;
     let active = true;
     let frame = 0;
     let width = 0;
@@ -28,8 +29,6 @@ export default function Portrait() {
     const base = document.createElement("canvas");
     const cells: Cell[] = [];
     const tones = ["#112317", "#233f29", "#385f3f", "#497f4d", "#63a962", "#82d87a", "#a3f398", "#d0ffc2"];
-    const image = new Image();
-    image.src = cutout;
 
     function resize() {
       if (!cells.length) return;
@@ -103,23 +102,16 @@ export default function Portrait() {
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    Promise.all([image.decode(), document.fonts.load('650 12px "Martian Mono"')]).then(() => {
+    document.fonts.load('650 12px "Martian Mono"').then(() => {
       if (!active) return;
-      const sample = document.createElement("canvas");
-      sample.width = columns;
-      sample.height = rows;
-      const sampler = sample.getContext("2d")!;
-      sampler.drawImage(image, 0, 0, columns, rows);
-      const { data } = sampler.getImageData(0, 0, columns, rows);
-      for (let index = 0; index < columns * rows; index++) {
-        const i = index * 4;
-        const opacity = data[i + 3] / 255;
-        if (opacity < .12) continue;
-        const light = (.25 * data[i] + .55 * data[i + 1] + .2 * data[i + 2]) / 255;
-        const exposure = Math.max(0, (light - .20) / .47);
-        const tone = Math.min(7, Math.floor(Math.pow(exposure, .85) * opacity * 8));
-        cells.push({ x: index % columns, y: Math.floor(index / columns), tone, glyph: tone < 2 ? "." : alphabet[index % alphabet.length] });
-      }
+      toneRows.forEach((row, y) => {
+        for (let x = 0; x < row.length; x++) {
+          if (row[x] === ".") continue;
+          const tone = Number(row[x]);
+          const glyph = tone < 2 ? "." : alphabet[(y * columns + x) % alphabet.length];
+          cells.push({ x, y, tone, glyph });
+        }
+      });
       resize();
       setReady(true);
       sweep(1);
@@ -137,16 +129,12 @@ export default function Portrait() {
       window.removeEventListener("scroll", onScroll);
       motion.removeEventListener("change", requestDraw);
     };
-  }, [original]);
+  }, []);
 
   return <figure className="portrait">
     <div className="portrait-field" role="img" aria-label="Front-facing portrait of Matteo wearing a sun hat in Tanzania">
-      <img src={cutout} alt="" width="224" height="224" hidden={!original && ready} />
-      {!original && <canvas ref={canvasRef} aria-hidden="true" />}
+      {!ready && <pre className="glyph-fallback" aria-hidden="true">{fallback}</pre>}
+      <canvas ref={canvasRef} aria-hidden="true" />
     </div>
-    <figcaption className="switcher" aria-label="Portrait rendering">
-      {["Glyphs", "Original"].map((label, index) => <button key={label} type="button" aria-pressed={original === Boolean(index)}
-        onClick={() => { if (original !== Boolean(index)) { setReady(false); setOriginal(Boolean(index)); } }}>{label}</button>)}
-    </figcaption>
   </figure>;
 }

@@ -4,8 +4,8 @@ export const linkedin = "https://linkedin.com/in/matteo-di-pierro/";
 export const stack = ["Go", "Kubernetes", "Docker", "PostgreSQL"];
 
 export const experience = [
-  { title: "Kong", role: "Control Plane team", date: "2026 to present",
-    detail: "At Kong, I work on the control plane that manages gateway configuration and sends updates to the data planes that handle API traffic." },
+  { title: "Kong", role: "Senior Software Engineer, Control Plane team", date: "2026 to present",
+    detail: "I’m a Senior Software Engineer on Kong’s Control Plane team. We manage gateway configuration and distribute it to the data planes that handle API and AI traffic." },
   { title: "Sysdig", role: "Senior Software Engineer", date: "2021 to 2026",
     detail: "On the Vulnerability Management platform, I designed the core scan engine and built its vulnerability database and matching libraries. Feed impact detection reduced scan load." },
   { title: "Quantyca", role: "Software Engineer, Data at Core", date: "2018 to 2021",

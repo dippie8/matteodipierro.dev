@@ -110,8 +110,6 @@ export default function Travel() {
             : <div className="base-location"><MapPin aria-hidden="true" size={44} /></div>}</div>
           <figcaption aria-live="polite">
             <div><strong>{place.name}</strong><span>{place.info}</span></div>
-            {place.photo && <a className="text-link" href={place.photo} target="_blank" rel="noopener noreferrer"
-              aria-label={`Open full photo of ${place.name}`}>Full photo <ArrowUpRight size={15} aria-hidden="true" /></a>}
           </figcaption>
         </figure>
       </div>

@@ -112,12 +112,12 @@ export default function App() {
   useEffect(() => {
     if (previous.current !== section) {
       window.scrollTo(0, 0);
-      if (section === "terminal") document.getElementById("command")?.focus({ preventScroll: true });
+      if (section === "terminal" && matchMedia("(pointer: fine)").matches) document.getElementById("command")?.focus({ preventScroll: true });
       else main.current?.focus({ preventScroll: true });
       previous.current = section;
     }
   }, [section]);
-  return <div className={home ? "shell home" : "shell inside"} id="top">
+  return <div className={home ? "shell home" : section === "terminal" ? "shell terminal-page" : "shell inside"} id="top">
     <a className="skip-link" href="#main" onClick={e => { e.preventDefault(); main.current?.focus(); }}>Skip to content</a>
     <header className="site-header"><div className="wrap header-inner"><Brand />
       <nav aria-label="Main navigation">
@@ -151,9 +151,9 @@ export default function App() {
         {section === "contact" && <Contact />}
       </div>}
     </main>
-    <footer><div className="wrap footer-inner"><span className="location"><MapPin aria-hidden="true" size={16} />Milan, Italy</span>
+    {section !== "terminal" && <footer><div className="wrap footer-inner"><span className="location"><MapPin aria-hidden="true" size={16} />Milan, Italy</span>
       <span className="footer-experience">7+ years in software engineering</span>
       <div className="footer-links"><a href={github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={14} aria-hidden="true" /></a><a href={email}>Email <ArrowUpRight size={14} aria-hidden="true" /></a></div>
-    </div></footer>
+    </div></footer>}
   </div>;
 }
